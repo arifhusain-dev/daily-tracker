@@ -1,0 +1,2900 @@
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta
+      name="theme-color"
+      content="#0eb89a"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#032e27"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Daily Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Satoshi", "Inter", "system-ui", "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: "#ecfdf9",
+                100: "#d0faf0",
+                200: "#a3f4e0",
+                300: "#65e8ca",
+                400: "#27d4af",
+                500: "#0eb89a",
+                600: "#089578",
+                700: "#0a7460",
+                800: "#0a5c4d",
+                900: "#094d41",
+                950: "#032e27",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        -webkit-text-size-adjust: none;
+        text-size-adjust: none;
+      }
+      body {
+        font-family: "Satoshi", Inter, system-ui, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior-y: none;
+        overscroll-behavior-x: none;
+      }
+      input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+      }
+      ::-webkit-scrollbar {
+        width: 3px;
+        height: 3px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.12);
+        border-radius: 9999px;
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes scaleIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(100%);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes toastPop {
+        from {
+          opacity: 0;
+          transform: translateX(-50%) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(-50%) scale(1);
+        }
+      }
+
+      .fade-up {
+        animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .scale-in {
+        animation: scaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .slide-up {
+        animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .pop-in {
+        animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      .toast-pop {
+        animation: toastPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      .btn-tap {
+        transition:
+          transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.12s;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .btn-tap:active {
+        transform: scale(0.93);
+        opacity: 0.8;
+      }
+      .ripple-wrap {
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Day cell pressed state */
+      .day-cell {
+        transition:
+          transform 0.13s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.13s;
+      }
+      .day-cell:active {
+        transform: scale(0.97);
+      }
+
+      /* Pill toggle */
+      .pill-item {
+        transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .pill-item:active {
+        transform: scale(0.9);
+      }
+
+      /* Bottom sheet drag handle */
+      .drag-handle {
+        width: 40px;
+        height: 4px;
+        border-radius: 9999px;
+        background: rgba(0, 0, 0, 0.15);
+        margin: 0 auto;
+      }
+      .dark .drag-handle {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      /* Safe areas */
+      .pt-safe {
+        padding-top: env(safe-area-inset-top);
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .pb-nav {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom));
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <script>
+      const DB_NAME = "dailyTrackerDB";
+      const DB_VERSION = 1;
+      const STORE_NAME = "trackerState";
+      let dbPromise;
+
+      function openDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        return dbPromise;
+      }
+
+      async function idbGet(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbSet(key, value) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put(value, key);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbDelete(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.delete(key);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      window.__trackerStorageInfo = {
+        engine: "IndexedDB",
+        scope: "Browser local storage on this device",
+        persistence:
+          "Data stays saved until you clear browser/site data or use delete/reset inside app",
+      };
+    </script>
+
+    <style>
+      .modal.hidden {
+        display: none;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+      }
+      .modal-card {
+        position: relative;
+        z-index: 1;
+        width: min(96vw, 520px);
+        max-height: 90vh;
+        overflow: auto;
+        background: var(--card, #fff);
+        border-radius: 22px 22px 0 0;
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.2);
+        padding: 16px 16px 20px;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .modal-head h3 {
+        margin: 0;
+      }
+      .modal-card .form-row {
+        margin-bottom: 12px;
+      }
+      .modal-card input,
+      .modal-card select,
+      .modal-card textarea {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .modal-card .primary-btn,
+      .modal-card .secondary-btn {
+        width: 100%;
+        margin-top: 8px;
+      }
+    </style>
+
+    <script>
+      // Auto-add default tiffin items if none exist
+      (async function initDefaultItems() {
+        const state = window.app?.state || {};
+        if (!state.items || state.items.length === 0) {
+          const defaults = [
+            {
+              id: "breakfast",
+              name: "Breakfast Tiffin",
+              emoji: "🥐",
+              price: 50,
+              color: "#059669",
+              defaultChecked: false,
+            },
+            {
+              id: "lunch",
+              name: "Lunch Tiffin",
+              emoji: "🍛",
+              price: 100,
+              color: "#EA580C",
+              defaultChecked: false,
+            },
+            {
+              id: "dinner",
+              name: "Dinner Tiffin",
+              emoji: "🍽️",
+              price: 100,
+              color: "#DB2777",
+              defaultChecked: true,
+            },
+          ];
+          state.items = defaults;
+          if (window.app?.saveState) await window.app.saveState();
+          if (window.app?.render) window.app.render();
+        }
+      })();
+    </script>
+
+    <style>
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        padding: 12px;
+        border-radius: 12px;
+        margin: 4px 0;
+        transition: background 0.2s;
+      }
+      .checkbox-row:hover {
+        background: rgba(15, 118, 110, 0.08);
+      }
+      .checkbox-row input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin-right: 12px;
+        flex-shrink: 0;
+      }
+      .checkbox-group {
+        max-height: 400px;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-[#f5f5f7] dark:bg-[#0a0a0c] text-gray-900 dark:text-gray-50 min-h-[100dvh]"
+  >
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo, useCallback, useRef } = React;
+      const SK = "dst-v6";
+      const MONTHS = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      const SHORT_MONTHS = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+      const WDAYS = ["S", "M", "T", "W", "T", "F", "S"];
+      const WDAYS_FULL = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+      const COLORS = {
+        teal: {
+          on: "bg-teal-500/15 text-teal-700 dark:bg-teal-400/20 dark:text-teal-300",
+          bar: "bg-teal-500",
+          dot: "bg-teal-500",
+          card: "from-teal-50 to-teal-100/50 dark:from-teal-900/30 dark:to-teal-800/20 border-teal-200/80 dark:border-teal-700/50",
+        },
+        violet: {
+          on: "bg-violet-500/15 text-violet-700 dark:bg-violet-400/20 dark:text-violet-300",
+          bar: "bg-violet-500",
+          dot: "bg-violet-500",
+          card: "from-violet-50 to-violet-100/50 dark:from-violet-900/30 dark:to-violet-800/20 border-violet-200/80 dark:border-violet-700/50",
+        },
+        rose: {
+          on: "bg-rose-500/15 text-rose-700 dark:bg-rose-400/20 dark:text-rose-300",
+          bar: "bg-rose-500",
+          dot: "bg-rose-500",
+          card: "from-rose-50 to-rose-100/50 dark:from-rose-900/30 dark:to-rose-800/20 border-rose-200/80 dark:border-rose-700/50",
+        },
+        orange: {
+          on: "bg-orange-500/15 text-orange-700 dark:bg-orange-400/20 dark:text-orange-300",
+          bar: "bg-orange-400",
+          dot: "bg-orange-400",
+          card: "from-orange-50 to-orange-100/50 dark:from-orange-900/30 dark:to-orange-800/20 border-orange-200/80 dark:border-orange-700/50",
+        },
+        sky: {
+          on: "bg-sky-500/15 text-sky-700 dark:bg-sky-400/20 dark:text-sky-300",
+          bar: "bg-sky-500",
+          dot: "bg-sky-500",
+          card: "from-sky-50 to-sky-100/50 dark:from-sky-900/30 dark:to-sky-800/20 border-sky-200/80 dark:border-sky-700/50",
+        },
+        amber: {
+          on: "bg-amber-500/15 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300",
+          bar: "bg-amber-400",
+          dot: "bg-amber-400",
+          card: "from-amber-50 to-amber-100/50 dark:from-amber-900/30 dark:to-amber-800/20 border-amber-200/80 dark:border-amber-700/50",
+        },
+      };
+      const CK = Object.keys(COLORS);
+      const DEF_PRODS = [
+        {
+          id: "tiffin",
+          name: "Tiffin",
+          price: 100,
+          emoji: "🍱",
+          color: "teal",
+          defaultChecked: true,
+        },
+      ];
+
+      function dim(y, m) {
+        return new Date(y, m + 1, 0).getDate();
+      }
+      function fdow(y, m) {
+        return new Date(y, m, 1).getDay();
+      }
+      function mkey(y, m) {
+        return `${y}-${String(m + 1).padStart(2, "0")}`;
+      }
+      function ld() {
+        try {
+          return JSON.parse(localStorage.getItem(SK)) || {};
+        } catch {
+          return {};
+        }
+      }
+      function sv(d) {
+        try {
+          localStorage.setItem(SK, JSON.stringify(d));
+        } catch {}
+      }
+      function initM(y, m, prods) {
+        const days = dim(y, m),
+          entries = {};
+        for (let d = 1; d <= days; d++) {
+          entries[d] = {};
+          prods.forEach((p) => {
+            entries[d][p.id] = p.defaultChecked === true;
+          });
+        }
+        return { entries };
+      }
+      function ensM(data, y, m, prods) {
+        const k = mkey(y, m);
+        if (!data[k]) data[k] = initM(y, m, prods);
+        else {
+          const days = dim(y, m);
+          for (let d = 1; d <= days; d++) {
+            if (!data[k].entries[d]) data[k].entries[d] = {};
+            prods.forEach((p) => {
+              if (data[k].entries[d][p.id] === undefined)
+                data[k].entries[d][p.id] = p.defaultChecked === true;
+            });
+          }
+        }
+        return data[k];
+      }
+      function fINR(v) {
+        return "₹" + Number(v).toLocaleString("en-IN");
+      }
+
+      /* ── Sheet ─────────────────────────────── */
+      function Sheet({ open, onClose, title, children }) {
+        if (!open) return null;
+        return (
+          <div className="fixed inset-0 z-50 flex flex-col justify-end">
+            <div
+              className="absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm"
+              onClick={onClose}
+            />
+            <div className="relative bg-white dark:bg-[#1c1c1e] rounded-t-[28px] overflow-hidden slide-up max-h-[92dvh] flex flex-col">
+              <div className="pt-3 pb-2 px-4 shrink-0">
+                <div className="drag-handle mb-3" />
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold">{title}</h2>
+                  <button
+                    onClick={onClose}
+                    className="btn-tap w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                    >
+                      <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div className="overflow-y-auto flex-1 px-4 pb-4">{children}</div>
+            </div>
+          </div>
+        );
+      }
+
+      /* ── Manage Items ──────────────────────── */
+      function ManageItems({ products, onChange }) {
+        const [open, setOpen] = useState(false);
+        const [local, setLocal] = useState([]);
+        useEffect(() => {
+          if (open) setLocal(products.map((p) => ({ ...p })));
+        }, [open]);
+        const upd = (id, f, v) =>
+          setLocal((l) =>
+            l.map((p) =>
+              p.id === id ? { ...p, [f]: f === "price" ? v : v } : p,
+            ),
+          );
+        const del = (id) => setLocal((l) => l.filter((p) => p.id !== id));
+        const save = () => {
+          onChange(local);
+          setOpen(false);
+        };
+
+        const openAddPopup = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          setTimeout(() => {
+            window.__openAddItemPopup((newItem) => {
+              setLocal((l) => [...l, newItem]);
+            });
+          }, 10);
+        };
+
+        return (
+          <>
+            <button
+              onClick={() => setOpen(true)}
+              className="btn-tap flex items-center gap-1.5 px-3 h-9 rounded-2xl bg-brand-500/10 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400 text-sm font-semibold"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Items
+            </button>
+            <Sheet
+              open={open}
+              onClose={() => setOpen(false)}
+              title="Manage Items"
+            >
+              <div className="flex flex-col gap-2 mb-4">
+                {local.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center gap-2 bg-gray-50 dark:bg-white/[0.06] rounded-2xl p-3"
+                  >
+                    <input
+                      value={p.emoji}
+                      onChange={(e) => upd(p.id, "emoji", e.target.value)}
+                      maxLength={2}
+                      className="w-10 h-10 text-center text-xl bg-white dark:bg-white/10 rounded-xl border border-gray-200 dark:border-white/10 shrink-0"
+                    />
+                    <input
+                      value={p.name}
+                      onChange={(e) => upd(p.id, "name", e.target.value)}
+                      className="flex-1 bg-transparent font-semibold text-sm outline-none min-w-0 h-10 border-b border-gray-200 dark:border-white/10 focus:border-brand-400 transition-colors"
+                    />
+                    <div className="flex items-center gap-1 shrink-0 border-b border-gray-200 dark:border-white/10 focus-within:border-brand-400 transition-colors h-10">
+                      <span className="text-xs text-gray-400">₹</span>
+                      <input
+                        type="number"
+                        value={p.price}
+                        onChange={(e) => upd(p.id, "price", e.target.value)}
+                        className="w-14 bg-transparent text-sm font-bold text-right outline-none h-full"
+                      />
+                    </div>
+                    <div className="flex gap-1 shrink-0">
+                      {CK.map((c) => (
+                        <button
+                          key={c}
+                          onClick={() => upd(p.id, "color", c)}
+                          className={`w-4 h-4 rounded-full transition-all btn-tap ${COLORS[c].dot} ${p.color === c ? "ring-2 ring-offset-1 dark:ring-offset-[#1c1c1e] ring-current scale-110" : ""}`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      onClick={() => del(p.id)}
+                      className="btn-tap w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 shrink-0"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6" />
+                      </svg>
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  setTimeout(
+                    () =>
+                      window.__openAddItemPopup((newItem) =>
+                        setLocal((l) => [...l, newItem]),
+                      ),
+                    10,
+                  );
+                }}
+                className="btn-tap w-full h-12 rounded-2xl border-2 border-dashed border-brand-300 dark:border-brand-700 text-brand-600 dark:text-brand-400 font-bold text-sm mb-4 flex items-center justify-center gap-2"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Add New Item
+              </button>
+              <div className="flex gap-2 pt-2 mb-20">
+                <button
+                  onClick={() => setOpen(false)}
+                  className="btn-tap flex-1 h-12 rounded-2xl border-2 border-gray-200 dark:border-white/10 font-semibold text-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={save}
+                  className="btn-tap flex-1 h-12 rounded-2xl bg-brand-500 text-white font-bold text-sm"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </Sheet>
+          </>
+        );
+      }
+
+      /* ── Day Detail Sheet ───────────────────── */
+      function DayDetail({
+        day,
+        dow,
+        entries,
+        products,
+        onToggle,
+        onNote,
+        notes,
+        year,
+        month,
+        onClose,
+      }) {
+        if (!day) return null;
+        const date = new Date(year, month, day);
+        const total = products.reduce(
+          (s, p) => s + (entries[p.id] !== false ? p.price : 0),
+          0,
+        );
+        return (
+          <Sheet open={!!day} onClose={onClose} title="">
+            <div className="flex items-start gap-3 mb-5">
+              <div className="w-14 h-14 rounded-2xl bg-brand-500/10 dark:bg-brand-500/20 flex flex-col items-center justify-center shrink-0">
+                <span className="text-xs font-bold text-brand-600 dark:text-brand-400 uppercase">
+                  {WDAYS_FULL[dow]}
+                </span>
+                <span className="text-2xl font-black text-brand-600 dark:text-brand-400 leading-none">
+                  {day}
+                </span>
+              </div>
+              <div>
+                <p className="font-bold text-lg leading-tight">
+                  {MONTHS[month]} {day}, {year}
+                </p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                  Day total:{" "}
+                  <span className="font-bold text-brand-600 dark:text-brand-400">
+                    {fINR(total)}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col gap-3">
+              {products.map((p) => {
+                const on = entries[p.id] !== false;
+                const c = COLORS[p.color] || COLORS.teal;
+                const dayNotes = notes || {};
+                const existingNote =
+                  (dayNotes[day] || dayNotes[String(day)] || {})[p.id] || "";
+                return (
+                  <div key={p.id} className="flex flex-col gap-1.5">
+                    <button
+                      onClick={() => onToggle(day, p.id, !on)}
+                      className={`btn-tap flex items-center gap-3 w-full rounded-2xl p-4 border-2 transition-all
+                  ${on ? `bg-gradient-to-r ${c.card} border-current/20` : " bg-gray-50 dark:bg-white/[0.04] border-transparent"}`}
+                    >
+                      <span className="text-2xl">{p.emoji}</span>
+                      <div className="flex-1 text-left">
+                        <p
+                          className={`font-bold ${on ? "" : "text-gray-400 dark:text-gray-600 line-through"}`}
+                        >
+                          {p.name}
+                        </p>
+                        <p
+                          className={`text-sm ${on ? "text-gray-500 dark:text-gray-400" : "text-gray-300 dark:text-gray-700"}`}
+                        >
+                          {fINR(p.price)}/day
+                        </p>
+                      </div>
+                      <div
+                        className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-all
+                  ${on ? `${c.bar} border-transparent` : "border-gray-300 dark:border-gray-700"}`}
+                      >
+                        {on && (
+                          <svg
+                            className="w-3.5 h-3.5 text-white"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={3}
+                          >
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        )}
+                      </div>
+                    </button>
+                    {!on && (
+                      <div className="flex items-center gap-2 px-1">
+                        <span className="text-base">📝</span>
+                        <input
+                          defaultValue={existingNote}
+                          placeholder={`${p.name} kyun nahi liya? (optional)`}
+                          onBlur={(e) => onNote(day, p.id, e.target.value)}
+                          className="flex-1 text-sm bg-gray-50 dark:bg-white/[0.06] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2 outline-none focus:border-brand-400 transition-colors text-gray-500 dark:text-gray-400 placeholder:text-gray-300 dark:placeholder:text-gray-600"
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Sheet>
+        );
+      }
+
+      /* ── Summary Sheet ──────────────────────── */
+      function SummaryView({ mdata, products, year, month, days }) {
+        const now = new Date();
+        const isCur = now.getFullYear() === year && now.getMonth() === month;
+        const passed = isCur ? now.getDate() : days;
+
+        const stats = useMemo(() => {
+          const pp = {};
+          products.forEach((p) => {
+            pp[p.id] = { ...p, taken: 0, amt: 0 };
+          });
+          for (let d = 1; d <= days; d++) {
+            const e = mdata?.entries?.[d] || {};
+            products.forEach((p) => {
+              if (e[p.id] !== false) {
+                pp[p.id].taken++;
+                pp[p.id].amt += p.price;
+              }
+            });
+          }
+          const grand = Object.values(pp).reduce((s, v) => s + v.amt, 0);
+          const avg = passed > 0 ? Math.round(grand / passed) : 0;
+          return { pp, grand, avg };
+        }, [mdata, products, days, passed]);
+
+        return (
+          <div className="flex flex-col gap-4 pb-4">
+            {/* Hero */}
+            <div className="rounded-3xl overflow-hidden bg-gradient-to-br from-brand-500 to-teal-600 p-5 text-white">
+              <p className="text-sm font-semibold opacity-75">
+                {MONTHS[month]} {year}
+              </p>
+              <p className="text-5xl font-black mt-1 tabular-nums">
+                {fINR(stats.grand)}
+              </p>
+              <div className="flex gap-4 mt-3 text-sm font-semibold opacity-90">
+                <span>📅 {days} days</span>
+                <span>≈ {fINR(stats.avg)}/day</span>
+              </div>
+              <div className="mt-3 h-1.5 rounded-full bg-white/20 overflow-hidden">
+                <div
+                  className="h-full bg-white/60 rounded-full"
+                  style={{ width: `${Math.round((passed / days) * 100)}%` }}
+                />
+              </div>
+              <p className="text-xs mt-1 opacity-60">
+                {passed} of {days} days passed
+              </p>
+            </div>
+            {/* Per product */}
+            {products.map((p) => {
+              const s = stats.pp[p.id];
+              const pct = Math.round((s.taken / days) * 100);
+              const c = COLORS[p.color] || COLORS.teal;
+              return (
+                <div
+                  key={p.id}
+                  className={`rounded-2xl border bg-gradient-to-br p-4 ${c.card}`}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 rounded-2xl bg-white/60 dark:bg-black/20 flex items-center justify-center text-2xl shrink-0">
+                      {p.emoji}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold">{p.name}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {fINR(p.price)}/day · {s.taken}/{days} days
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="font-black text-xl tabular-nums">
+                        {fINR(s.amt)}
+                      </p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {pct}% taken
+                      </p>
+                    </div>
+                  </div>
+                  <div className="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${c.bar} transition-all duration-700`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        );
+      }
+
+      /* ── Calendar View ──────────────────────── */
+      function CalView({
+        mdata,
+        products,
+        year,
+        month,
+        onToggle,
+        todayDay,
+        onCellPress,
+      }) {
+        const days = dim(year, month),
+          fd = fdow(year, month);
+        const now = new Date();
+        const isCur = now.getFullYear() === year && now.getMonth() === month;
+
+        const cells = [];
+        for (let i = 0; i < fd; i++) cells.push(null);
+        for (let d = 1; d <= days; d++) cells.push(d);
+        while (cells.length % 7 !== 0) cells.push(null);
+
+        return (
+          <div className="fade-up">
+            {/* Week header */}
+            <div className="grid grid-cols-7 mb-2 px-1">
+              {WDAYS.map((d, i) => (
+                <div
+                  key={i}
+                  className={`text-center text-[11px] font-black uppercase tracking-wider py-1 ${i === 0 ? "text-rose-400 dark:text-rose-400" : "text-gray-400 dark:text-gray-600"}`}
+                >
+                  {d}
+                </div>
+              ))}
+            </div>
+            {/* Grid */}
+            <div className="grid grid-cols-7 gap-1.5">
+              {cells.map((day, i) => {
+                if (!day) return <div key={`e${i}`} />;
+                const entries = mdata?.entries?.[day] || {};
+                const takenCount = products.filter(
+                  (p) => entries[p.id] !== false,
+                ).length;
+                const total = products.reduce(
+                  (s, p) => s + (entries[p.id] !== false ? p.price : 0),
+                  0,
+                );
+                const isToday = day === todayDay;
+                const isFut = isCur && day > todayDay;
+                const dow = (fd + day - 1) % 7;
+
+                return (
+                  <button
+                    key={day}
+                    onClick={() => onCellPress(day)}
+                    className={`day-cell rounded-2xl flex flex-col items-center justify-start py-2 px-1 gap-1 min-h-[72px] relative
+                ${isToday ? "bg-brand-500 text-white shadow-lg shadow-brand-500/30" : "bg-white dark:bg-[#1c1c1e]"}
+                ${isFut ? "opacity-40" : ""}
+                ${!isToday && dow === 0 ? "" : ""}
+                `}
+                    style={
+                      isToday ? {} : { boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }
+                    }
+                  >
+                    {/* Date number */}
+                    <span
+                      className={`text-sm font-black leading-none
+                ${isToday ? "text-white" : dow === 0 ? "text-rose-400 dark:text-rose-400" : "text-gray-800 dark:text-gray-100"}`}
+                    >
+                      {day}
+                    </span>
+                    {/* Product dots */}
+                    <div className="flex flex-col gap-0.5 w-full px-0.5">
+                      {products.map((p) => {
+                        const on = entries[p.id] !== false;
+                        const c = COLORS[p.color] || COLORS.teal;
+                        return (
+                          <div
+                            key={p.id}
+                            className={`rounded-md px-1 py-[2px] flex items-center gap-0.5 transition-all
+                      ${on ? (isToday ? "bg-white/20 text-white" : "" + c.on) : "bg-gray-100 dark:bg-white/[0.05] text-gray-300 dark:text-white/20"}`}
+                          >
+                            <span className="text-[10px] leading-none">
+                              {p.emoji}
+                            </span>
+                            <span
+                              className={`text-[9px] font-bold truncate leading-none ${on && !isToday ? "" : "opacity-80"}`}
+                            >
+                              {p.name}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {/* Day total */}
+                    {total > 0 && (
+                      <span
+                        className={`text-[9px] font-black tabular-nums mt-auto ${isToday ? "text-white/80" : "text-gray-400 dark:text-gray-500"}`}
+                      >
+                        ₹{total}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+
+      /* ── App ─────────────────────────────────── */
+      function App() {
+        const [dark, setDark] = useState(
+          () => window.matchMedia?.("(prefers-color-scheme:dark)").matches,
+        );
+        const now = new Date();
+        const [year, setYear] = useState(now.getFullYear());
+        const [month, setMonth] = useState(now.getMonth());
+        const [tab, setTab] = useState("cal");
+        const [allData, setAllData] = useState(ld);
+        const [products, setProducts] = useState(() => {
+          const saved = ld();
+          const prods = saved.__products || DEF_PRODS;
+          window.__trackerProducts = prods;
+          return prods;
+        });
+        const [selDay, setSelDay] = useState(null);
+        const [toast, setToast] = useState("");
+
+        useEffect(() => {
+          document.documentElement.classList.toggle("dark", dark);
+        }, [dark]);
+
+        const mdata = useMemo(() => {
+          const d = { ...allData };
+          ensM(d, year, month, products);
+          return d[mkey(year, month)];
+        }, [allData, year, month, products]);
+
+        const days = useMemo(() => dim(year, month), [year, month]);
+
+        const toggle = useCallback(
+          (day, pid, val) => {
+            setAllData((prev) => {
+              const d = JSON.parse(JSON.stringify(prev));
+              ensM(d, year, month, products);
+              d[mkey(year, month)].entries[day][pid] = val;
+              // Clear note when item turned ON
+              if (val === true) {
+                if (d[mkey(year, month)].notes)
+                  delete d[mkey(year, month)].notes?.[day]?.[pid];
+              }
+              sv(d);
+              return d;
+            });
+          },
+          [year, month, products],
+        );
+
+        const saveNote = useCallback(
+          (day, pid, note) => {
+            setAllData((prev) => {
+              const d = JSON.parse(JSON.stringify(prev));
+              ensM(d, year, month, products);
+              const mk = mkey(year, month);
+              if (!d[mk].notes) d[mk].notes = {};
+              if (!d[mk].notes[day]) d[mk].notes[day] = {};
+              if (note.trim()) d[mk].notes[day][pid] = note.trim();
+              else delete d[mk].notes[day][pid];
+              sv(d);
+              return d;
+            });
+          },
+          [year, month, products],
+        );
+
+        const handleProducts = useCallback((np) => {
+          setProducts(np);
+          window.__trackerProducts = np;
+          setAllData((prev) => {
+            const d = JSON.parse(JSON.stringify(prev));
+            d.__products = np;
+            sv(d);
+            return d;
+          });
+          showToast("Items saved ✓");
+        }, []);
+
+        // Sync state to window for PDF generation
+        useEffect(() => {
+          // mdata has ensM applied — has all entries even for fresh months
+          window.__trackerState = { year, month, allData, products, mdata };
+        }, [year, month, allData, products, mdata]);
+
+        const resetMonth = () => {
+          setAllData((prev) => {
+            const d = JSON.parse(JSON.stringify(prev));
+            d[mkey(year, month)] = initM(year, month, products);
+            sv(d);
+            return d;
+          });
+          showToast("Month reset ✓");
+        };
+
+        const showToast = (msg) => {
+          setToast(msg);
+          setTimeout(() => setToast(""), 2200);
+        };
+
+        const grand = useMemo(() => {
+          if (!mdata) return 0;
+          let t = 0;
+          for (let d = 1; d <= days; d++) {
+            const e = mdata.entries?.[d] || {};
+            products.forEach((p) => {
+              if (e[p.id] !== false) t += p.price;
+            });
+          }
+          return t;
+        }, [mdata, products, days]);
+
+        const todayDay =
+          now.getFullYear() === year && now.getMonth() === month
+            ? now.getDate()
+            : -1;
+
+        const selEntry = selDay ? mdata?.entries?.[selDay] || {} : {};
+        const selDow = selDay ? (fdow(year, month) + selDay - 1) % 7 : 0;
+
+        const prevM = () => {
+          let m = month - 1,
+            y = year;
+          if (m < 0) {
+            m = 11;
+            y--;
+          }
+          setYear(y);
+          setMonth(m);
+        };
+        const nextM = () => {
+          let m = month + 1,
+            y = year;
+          if (m > 11) {
+            m = 0;
+            y++;
+          }
+          setYear(y);
+          setMonth(m);
+        };
+
+        return (
+          <div className="flex flex-col min-h-[100dvh]">
+            {/* ── Status bar spacer ── */}
+            <div className="h-[env(safe-area-inset-top)] bg-white dark:bg-[#0a0a0c] shrink-0" />
+
+            {/* ── Header ── */}
+            <header className="bg-white/90 dark:bg-[#0a0a0c]/90 sticky top-0 z-30 border-b border-gray-100/80 dark:border-white/[0.06]">
+              <div className="flex items-center h-14 px-4 gap-2">
+                {/* Logo */}
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-400 to-teal-600 flex items-center justify-center shadow-sm shrink-0 text-white font-black text-base">
+                  ✓
+                </div>
+                {/* Month nav */}
+                <div className="flex-1 flex items-center justify-center gap-1">
+                  <button
+                    onClick={prevM}
+                    className="btn-tap w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 text-xl font-bold"
+                  >
+                    ‹
+                  </button>
+                  <span className="text-base font-black min-w-[9rem] text-center">
+                    {SHORT_MONTHS[month]} {year}
+                  </span>
+                  <button
+                    onClick={nextM}
+                    className="btn-tap w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 text-xl font-bold"
+                  >
+                    ›
+                  </button>
+                </div>
+                {/* Actions */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <ManageItems products={products} onChange={handleProducts} />
+                  <button
+                    id="exportPdfBtn"
+                    className="btn-tap flex items-center gap-1 px-2.5 h-9 rounded-2xl bg-brand-500/10 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400 text-xs font-bold"
+                  >
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h4a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                    </svg>
+                    Invoice
+                  </button>
+                  <button
+                    onClick={() => setDark((d) => !d)}
+                    className="btn-tap w-9 h-9 rounded-full flex items-center justify-center bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300"
+                  >
+                    {dark ? (
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <circle cx="12" cy="12" r="5" />
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                      </svg>
+                    ) : (
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              </div>
+              {/* Total strip */}
+              <div className="flex items-center justify-between px-4 pb-2.5 gap-3">
+                <div className="flex flex-wrap gap-1.5 min-w-0">
+                  {products.map((p) => {
+                    const c = COLORS[p.color] || COLORS.teal;
+                    return (
+                      <span
+                        key={p.id}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${c.on}`}
+                      >
+                        {p.emoji} ₹{p.price}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-xs text-gray-400 dark:text-gray-500 leading-none mb-0.5">
+                    Monthly
+                  </p>
+                  <p className="font-black text-base text-brand-600 dark:text-brand-400 tabular-nums leading-none">
+                    {fINR(grand)}
+                  </p>
+                </div>
+              </div>
+            </header>
+
+            {/* ── Content ── */}
+            <main className="flex-1 px-3 pt-3 pb-nav overflow-y-auto">
+              {tab === "cal" && (
+                <>
+                  <CalView
+                    mdata={mdata}
+                    products={products}
+                    year={year}
+                    month={month}
+                    onToggle={toggle}
+                    todayDay={todayDay}
+                    onCellPress={setSelDay}
+                  />
+                  <button
+                    onClick={resetMonth}
+                    className="btn-tap mt-4 w-full h-12 rounded-2xl flex items-center justify-center gap-2 text-sm font-semibold text-gray-400 dark:text-gray-600 bg-white dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/[0.06]"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <polyline points="23 4 23 10 17 10" />
+                      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                    </svg>
+                    Reset month to all checked
+                  </button>
+                </>
+              )}
+              {tab === "summary" && (
+                <SummaryView
+                  mdata={mdata}
+                  products={products}
+                  year={year}
+                  month={month}
+                  days={days}
+                />
+              )}
+            </main>
+
+            {/* ── Bottom Nav ── */}
+            <nav
+              className="fixed bottom-0 left-0 right-0 z-30 bg-white/90 dark:bg-[#0a0a0c]/90 backdrop-blur-xl border-t border-gray-100/80 dark:border-white/[0.07]"
+              style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+            >
+              <div className="flex">
+                {[
+                  {
+                    id: "cal",
+                    label: "Calendar",
+                    svg: (
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    id: "summary",
+                    label: "Summary",
+                    svg: (
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                      </svg>
+                    ),
+                  },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setTab(t.id)}
+                    className={`flex-1 btn-tap flex flex-col items-center justify-center gap-1 py-3 transition-colors ${tab === t.id ? "text-brand-500 dark:text-brand-400" : "text-gray-400 dark:text-gray-600"}`}
+                  >
+                    {t.svg}
+                    <span className="text-[11px] font-bold">{t.label}</span>
+                    {tab === t.id && (
+                      <div className="w-5 h-[3px] rounded-full bg-brand-500 dark:bg-brand-400 absolute bottom-1 pop-in" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </nav>
+
+            {/* ── Day Detail Sheet ── */}
+            <DayDetail
+              day={selDay}
+              dow={selDow}
+              entries={selEntry}
+              products={products}
+              onToggle={toggle}
+              onNote={saveNote}
+              notes={mdata?.notes || {}}
+              year={year}
+              month={month}
+              onClose={() => setSelDay(null)}
+            />
+
+            {/* ── Toast ── */}
+            {toast && (
+              <div className="fixed bottom-20 left-1/2 z-[60] pointer-events-none toast-pop">
+                <div className="bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-bold px-5 py-2.5 rounded-full shadow-lg whitespace-nowrap -translate-x-1/2 relative">
+                  {toast}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+
+    <script>
+      (async function () {
+        const stateKey = "appState";
+        const metaKey = "metaInfo";
+
+        async function loadStateSafe() {
+          try {
+            const saved = await idbGet(stateKey);
+            return saved || null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        async function saveStateSafe(state) {
+          try {
+            await idbSet(stateKey, state);
+            await idbSet(metaKey, { updatedAt: new Date().toISOString() });
+            const el = document.querySelector(".storage-note p");
+            if (el)
+              el.innerHTML =
+                "Data is saved in <strong>IndexedDB</strong> on this device. Last saved: " +
+                new Date().toLocaleString();
+          } catch (e) {}
+        }
+
+        if (window.app && typeof window.app.saveState === "function") {
+          const originalSave = window.app.saveState.bind(window.app);
+          window.app.saveState = async function () {
+            originalSave();
+            await saveStateSafe(window.app.state);
+          };
+          const loaded = await loadStateSafe();
+          if (loaded) {
+            window.app.state = loaded;
+            if (typeof window.app.render === "function") window.app.render();
+          } else {
+            await saveStateSafe(window.app.state);
+          }
+        }
+
+        function money(n) {
+          return "₹" + Number(n || 0).toFixed(2);
+        }
+
+        window.__generateInvoicePDF = function (selectedIds) {
+          if (!window.jspdf) {
+            alert("PDF library load nahi hua, internet check karo");
+            return;
+          }
+          const { jsPDF } = window.jspdf;
+
+          const ts = window.__trackerState || {};
+          const allProds = ts.products || window.__trackerProducts || [];
+          const items = allProds.filter((it) => selectedIds.includes(it.id));
+          const allData = ts.allData || {};
+          const year =
+            ts.year !== undefined ? ts.year : new Date().getFullYear();
+          const month =
+            ts.month !== undefined ? ts.month : new Date().getMonth();
+          const mk = String(year) + "-" + String(month + 1).padStart(2, "0"); // e.g. "2026-04"
+          // Use mdata from React (has ensM applied — correct entries even for fresh months)
+          const mdata = ts.mdata || allData[mk] || {};
+          const entries = mdata.entries || {}; // entries[1..31][itemId] = true/false
+
+          const today = new Date();
+          const isCurrentMon =
+            today.getFullYear() === year && today.getMonth() === month;
+          const lastDay = isCurrentMon
+            ? today.getDate()
+            : new Date(year, month + 1, 0).getDate();
+          const monthName = new Date(year, month, 1).toLocaleString("en-IN", {
+            month: "long",
+            year: "numeric",
+          });
+          const periodFrom =
+            "01 " +
+            new Date(year, month, 1).toLocaleString("en-IN", {
+              month: "short",
+            });
+          const periodTo =
+            String(lastDay).padStart(2, "0") +
+            " " +
+            new Date(year, month, lastDay).toLocaleString("en-IN", {
+              month: "short",
+            });
+
+          if (items.length === 0) {
+            alert("Koi item nahi mila");
+            return;
+          }
+
+          const doc = new jsPDF();
+          const pageW = doc.internal.pageSize.getWidth();
+          const pageH = doc.internal.pageSize.getHeight();
+
+          // ── Header Banner ──
+          doc.setFillColor(14, 184, 154);
+          doc.rect(0, 0, pageW, 36, "F");
+          doc.setTextColor(255, 255, 255);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(20);
+          doc.text("Monthly Invoice", 14, 14);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10);
+          doc.text(monthName + " | " + periodFrom + " - " + periodTo, 14, 23);
+          doc.text("Generated: " + today.toLocaleDateString("en-IN"), 14, 30);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10);
+          doc.text("INV-" + mk.replace("-", ""), pageW - 14, 18, {
+            align: "right",
+          });
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8);
+          doc.text("Daily Subscription Tracker", pageW - 14, 25, {
+            align: "right",
+          });
+          doc.setTextColor(30, 30, 30);
+          let y = 44;
+
+          const summaryRows = [];
+          let grandTotal = 0;
+
+          // ── Per Item Section ──
+          items.forEach((item) => {
+            // Collect taken days: entries[day][item.id] === true
+            // entries key can be number or string — check both
+            const takenDates = [];
+            for (let d = 1; d <= lastDay; d++) {
+              const entry = entries[d] || entries[String(d)] || {};
+              const taken = entry[item.id] === true;
+              if (taken) {
+                const dateStr = mk + "-" + String(d).padStart(2, "0");
+                takenDates.push({ d, dateStr });
+              }
+            }
+
+            // Collect off days with notes
+            const offNotes = [];
+            for (let d = 1; d <= lastDay; d++) {
+              const entry = entries[d] || entries[String(d)] || {};
+              const taken = entry[item.id] === true;
+              if (!taken) {
+                const note =
+                  ((mdata.notes || {})[d] || {})[item.id] ||
+                  ((mdata.notes || {})[String(d)] || {})[item.id] ||
+                  "";
+                if (note) offNotes.push({ d, note });
+              }
+            }
+            if (takenDates.length === 0 && offNotes.length === 0) return;
+
+            const itemTotal = takenDates.length * Number(item.price || 0);
+            grandTotal += itemTotal;
+            summaryRows.push({
+              item,
+              days: takenDates.length,
+              total: itemTotal,
+            });
+
+            if (y > pageH - 60) {
+              doc.addPage();
+              y = 20;
+            }
+
+            // Item header bar
+            doc.setFillColor(14, 184, 154);
+            doc.rect(14, y, pageW - 28, 12, "F");
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(11);
+            doc.text(item.name, 20, y + 8);
+            doc.text("@ Rs." + item.price + "/day", pageW - 20, y + 8, {
+              align: "right",
+            });
+            doc.setTextColor(30, 30, 30);
+            y += 14;
+
+            // Column header
+            doc.setFillColor(236, 253, 249);
+            doc.rect(14, y, pageW - 28, 8, "F");
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.5);
+            doc.setTextColor(80, 80, 80);
+            doc.text("Date", 20, y + 5.5);
+            doc.text("Day", 75, y + 5.5);
+            doc.text("Rate", 125, y + 5.5);
+            doc.text("Amount", pageW - 20, y + 5.5, { align: "right" });
+            y += 10;
+
+            // Date rows
+            takenDates.forEach(({ d, dateStr }, i) => {
+              if (y > pageH - 20) {
+                doc.addPage();
+                y = 20;
+              }
+              const dt = new Date(year, month, d);
+              const dayName = dt.toLocaleString("en-IN", { weekday: "long" });
+              const dateFmt =
+                String(d).padStart(2, "0") +
+                " " +
+                dt.toLocaleString("en-IN", { month: "short" }) +
+                " " +
+                year;
+              if (i % 2 === 0) {
+                doc.setFillColor(249, 250, 251);
+                doc.rect(14, y - 1, pageW - 28, 8, "F");
+              }
+              doc.setFont("helvetica", "normal");
+              doc.setFontSize(9);
+              doc.setTextColor(30, 30, 30);
+              doc.text(dateFmt, 20, y + 5);
+              doc.text(dayName, 75, y + 5);
+              doc.text("Rs." + item.price, 125, y + 5);
+              doc.setFont("helvetica", "bold");
+              doc.text("Rs." + item.price, pageW - 20, y + 5, {
+                align: "right",
+              });
+              y += 8;
+            });
+
+            // Subtotal row
+            if (y > pageH - 20) {
+              doc.addPage();
+              y = 20;
+            }
+            doc.setFillColor(236, 253, 249);
+            doc.rect(14, y, pageW - 28, 10, "F");
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.setTextColor(14, 184, 154);
+            doc.text(item.name + " Subtotal:", 20, y + 7);
+            doc.text(
+              takenDates.length +
+                " days x Rs." +
+                item.price +
+                " = Rs." +
+                itemTotal,
+              pageW - 20,
+              y + 7,
+              { align: "right" },
+            );
+            doc.setTextColor(30, 30, 30);
+            y += 12;
+
+            // Off days with notes
+            if (offNotes.length > 0) {
+              if (y > pageH - 30) {
+                doc.addPage();
+                y = 20;
+              }
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(8.5);
+              doc.setTextColor(150, 100, 50);
+              doc.text("Notes (days skipped):", 20, y);
+              y += 6;
+              offNotes.forEach(({ d, note }) => {
+                if (y > pageH - 16) {
+                  doc.addPage();
+                  y = 20;
+                }
+                const dt = new Date(year, month, d);
+                const dateFmt =
+                  String(d).padStart(2, "0") +
+                  " " +
+                  dt.toLocaleString("en-IN", { month: "short" });
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.setTextColor(130, 130, 130);
+                doc.text(dateFmt + ": " + note, 24, y);
+                y += 6;
+              });
+              y += 4;
+            }
+          });
+
+          if (summaryRows.length === 0) {
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            doc.text("Is mahine koi data nahi mila.", 14, y);
+            doc.save("Invoice-" + mk + ".pdf");
+            return;
+          }
+
+          // ── Grand Summary ──
+          if (y > pageH - 70) {
+            doc.addPage();
+            y = 20;
+          }
+          y += 4;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(12);
+          doc.setTextColor(14, 184, 154);
+          doc.text("Summary", 14, y);
+          y += 8;
+
+          // Summary header
+          doc.setFillColor(236, 253, 249);
+          doc.rect(14, y, pageW - 28, 8, "F");
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.5);
+          doc.setTextColor(80, 80, 80);
+          doc.text("Item", 20, y + 5.5);
+          doc.text("Days", 90, y + 5.5);
+          doc.text("Rate/day", 120, y + 5.5);
+          doc.text("Total", pageW - 20, y + 5.5, { align: "right" });
+          y += 10;
+
+          summaryRows.forEach(({ item, days, total }, i) => {
+            if (i % 2 === 0) {
+              doc.setFillColor(249, 250, 251);
+              doc.rect(14, y - 1, pageW - 28, 8, "F");
+            }
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(30, 30, 30);
+            doc.text(item.name, 20, y + 5);
+            doc.text(String(days) + " days", 90, y + 5);
+            doc.text("Rs." + item.price, 120, y + 5);
+            doc.setFont("helvetica", "bold");
+            doc.text("Rs." + total, pageW - 20, y + 5, { align: "right" });
+            y += 8;
+          });
+
+          // Grand total
+          doc.setFillColor(14, 184, 154);
+          doc.rect(14, y, pageW - 28, 11, "F");
+          doc.setTextColor(255, 255, 255);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(11);
+          doc.text("GRAND TOTAL", 20, y + 7.5);
+          doc.text("Rs." + grandTotal, pageW - 20, y + 7.5, { align: "right" });
+          doc.setTextColor(30, 30, 30);
+
+          // ── Footer ──
+          const pages = doc.internal.getNumberOfPages();
+          for (let p = 1; p <= pages; p++) {
+            doc.setPage(p);
+            doc.setFontSize(8);
+            doc.setTextColor(180, 180, 180);
+            doc.text(
+              "Daily Subscription Tracker | " + monthName,
+              14,
+              pageH - 6,
+            );
+            doc.text("Page " + p + "/" + pages, pageW - 14, pageH - 6, {
+              align: "right",
+            });
+          }
+          doc.save("Invoice-" + mk + ".pdf");
+        };
+        // Invoice opened via modal
+      })();
+    </script>
+
+    <div id="dataModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close="true"></div>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="dataModalTitle">Add Item</h3>
+          <button id="closeDataModal" class="icon-btn" type="button">✕</button>
+        </div>
+        <div id="dataModalBody"></div>
+      </div>
+    </div>
+    <input id="restoreInput" type="file" accept="application/json" hidden />
+
+    <script>
+      (function () {
+        const app = window.app;
+        const modal = document.getElementById("dataModal");
+        const modalTitle = document.getElementById("dataModalTitle");
+        const modalBody = document.getElementById("dataModalBody");
+        const closeBtn = document.getElementById("closeDataModal");
+        const restoreInput = document.getElementById("restoreInput");
+
+        function openModal(title, bodyHtml) {
+          modalTitle.textContent = title;
+          modalBody.innerHTML = bodyHtml;
+          modal.classList.remove("hidden");
+          modal.setAttribute("aria-hidden", "false");
+        }
+        function closeModal() {
+          modal.classList.add("hidden");
+          modal.setAttribute("aria-hidden", "true");
+          modalBody.innerHTML = "";
+        }
+        if (closeBtn) closeBtn.onclick = closeModal;
+        if (modal)
+          modal.addEventListener("click", (e) => {
+            if (e.target?.dataset?.close) closeModal();
+          });
+
+        function download(filename, text, type) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([text], { type }));
+          a.download = filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        function saveBackup() {
+          const payload = {
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            state: app.state,
+          };
+          download(
+            "tracker-backup.json",
+            JSON.stringify(payload, null, 2),
+            "application/json",
+          );
+        }
+
+        async function restoreBackup(file) {
+          const text = await file.text();
+          const json = JSON.parse(text);
+          if (!json.state) throw new Error("Invalid backup file");
+          app.state = json.state;
+          if (typeof app.saveState === "function") await app.saveState();
+          if (typeof app.render === "function") app.render();
+        }
+
+        function money(n) {
+          return "₹" + Number(n || 0).toFixed(2);
+        }
+        async function advancedPdf() {
+          if (!window.jspdf || !app) return;
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF("p", "mm", "a4");
+          const state = app.state || {};
+          const items = window.__trackerProducts || state.items || [];
+          const logs = state.logs || {};
+          const current =
+            state.currentMonth || new Date().toISOString().slice(0, 7);
+          const monthLogs = Object.entries(logs)
+            .filter(([d]) => d.startsWith(current))
+            .sort((a, b) => a[0].localeCompare(b[0]));
+
+          let y = 16;
+          doc.setFillColor(15, 118, 110);
+          doc.rect(0, 0, 210, 28, "F");
+          doc.setTextColor(255, 255, 255);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(18);
+          doc.text("Monthly Subscription Report", 14, 12);
+          doc.setFontSize(10);
+          doc.text("Month: " + current, 14, 21);
+          doc.text("Generated: " + new Date().toLocaleString(), 120, 21);
+          y = 36;
+          doc.setTextColor(0, 0, 0);
+
+          const headers = [["Date", "Items", "Count", "Amount"]];
+          let grand = 0;
+          monthLogs.forEach(([date, day]) => {
+            const names =
+              (day.selectedItems || [])
+                .map((id) => items.find((x) => x.id === id)?.name || id)
+                .join(", ") || "No items";
+            const count = (day.selectedItems || []).length;
+            const amt = (day.selectedItems || []).reduce(
+              (s, id) => s + Number(items.find((x) => x.id === id)?.price || 0),
+              0,
+            );
+            grand += amt;
+            headers.push([date, names, String(count), money(amt)]);
+          });
+
+          const itemRows = items.map((item) => {
+            const usedDays = monthLogs.filter(([_, day]) =>
+              (day.selectedItems || []).includes(item.id),
+            ).length;
+            const total = monthLogs.reduce(
+              (s, [_, day]) =>
+                s +
+                ((day.selectedItems || []).includes(item.id)
+                  ? Number(item.price || 0)
+                  : 0),
+              0,
+            );
+            return [
+              item.name,
+              String(usedDays),
+              money(item.price),
+              money(total),
+            ];
+          });
+
+          if (doc.autoTable) {
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.text("Date-wise Table", 14, y);
+            y += 4;
+            doc.autoTable({
+              head: [["Date", "Items", "Count", "Amount"]],
+              body: headers.slice(1),
+              startY: y,
+              styles: { fontSize: 8, cellPadding: 2 },
+              headStyles: { fillColor: [15, 118, 110] },
+            });
+            y = doc.lastAutoTable.finalY + 8;
+            doc.text("Item Summary", 14, y);
+            y += 4;
+            doc.autoTable({
+              head: [["Item", "Days", "Unit Price", "Total"]],
+              body: itemRows,
+              startY: y,
+              styles: { fontSize: 8, cellPadding: 2 },
+              headStyles: { fillColor: [31, 41, 55] },
+            });
+            y = doc.lastAutoTable.finalY + 10;
+          } else {
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "bold");
+            doc.text("Date-wise Detail", 14, y);
+            y += 7;
+            headers.slice(1).forEach((r) => {
+              if (y > 280) {
+                doc.addPage();
+                y = 16;
+              }
+              doc.text(r.join(" | ").slice(0, 180), 14, y);
+              y += 6;
+            });
+            y += 4;
+            doc.text("Item Summary", 14, y);
+            y += 7;
+            itemRows.forEach((r) => {
+              if (y > 280) {
+                doc.addPage();
+                y = 16;
+              }
+              doc.text(r.join(" | ").slice(0, 180), 14, y);
+              y += 6;
+            });
+          }
+
+          if (y > 265) {
+            doc.addPage();
+            y = 16;
+          }
+          doc.setFillColor(240, 253, 250);
+          doc.rect(14, y, 182, 22, "F");
+          doc.setFont("helvetica", "bold");
+          doc.text("Grand Total: " + money(grand), 20, y + 10);
+          doc.setFont("helvetica", "normal");
+          doc.text(
+            "Saved locally in IndexedDB until you delete or clear site data.",
+            20,
+            y + 16,
+          );
+          doc.save("monthly-report-" + current + ".pdf");
+        }
+
+        const backupBtn = document.getElementById("backupBtn");
+        const restoreBtn = document.getElementById("restoreBtn");
+        const exportPdfBtn = document.getElementById("exportPdfBtn");
+        if (backupBtn) backupBtn.onclick = saveBackup;
+        if (restoreBtn) restoreBtn.onclick = () => restoreInput.click();
+        if (restoreInput)
+          restoreInput.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+              try {
+                await restoreBackup(file);
+              } catch (err) {
+                alert("Restore failed: " + err.message);
+              }
+            }
+            e.target.value = "";
+          };
+        if (exportPdfBtn) exportPdfBtn.onclick = advancedPdf;
+
+        const originalOpenItemModal = app.openItemModal?.bind(app);
+        if (originalOpenItemModal) {
+          app.openItemModal = function (item) {
+            const isEdit = !!item;
+            openModal(
+              isEdit ? "Edit Item" : "Add Item",
+              `
+        <form id="itemForm">
+          <div class="form-row"><label>Name</label><input name="name" required value="${item?.name || ""}"></div>
+          <div class="form-row"><label>Emoji</label><input name="emoji" value="${item?.emoji || "🥛"}"></div>
+          <div class="form-row"><label>Price</label><input name="price" type="number" step="0.01" min="0" value="${item?.price || ""}"></div>
+          <div class="form-row"><label>Color</label><input name="color" type="color" value="${item?.color || "#0f766e"}"></div>
+          <button class="primary-btn" type="submit">${isEdit ? "Save Changes" : "Add Item"}</button>
+        </form>`,
+            );
+            const form = document.getElementById("itemForm");
+            form.onsubmit = async (ev) => {
+              ev.preventDefault();
+              const fd = new FormData(form);
+              const data = {
+                name: fd.get("name"),
+                emoji: fd.get("emoji") || "🥛",
+                price: Number(fd.get("price") || 0),
+                color: fd.get("color") || "#0f766e",
+              };
+              if (isEdit) {
+                Object.assign(item, data);
+              } else {
+                app.state.items = app.state.items || [];
+                app.state.items.push({ id: crypto.randomUUID(), ...data });
+              }
+              if (typeof app.saveState === "function") await app.saveState();
+              if (typeof app.render === "function") app.render();
+              closeModal();
+            };
+          };
+        }
+      })();
+    </script>
+
+    <script>
+      // Fixed: renderDayDetail + saveDay patches
+      (function () {
+        function tryPatch() {
+          const app = window.app;
+          if (!app) {
+            setTimeout(tryPatch, 100);
+            return;
+          }
+
+          // Patch renderDayDetail — show checkboxes properly
+          if (typeof app.renderDayDetail === "function") {
+            app.renderDayDetail = function (date, dayData) {
+              const items = this.state.items || [];
+              const isNewDay = !dayData || !dayData.selectedItems;
+              const selected = isNewDay
+                ? items.filter((i) => i.defaultChecked).map((i) => i.id)
+                : dayData.selectedItems || [];
+              let html = `<h3 style="margin-bottom:8px;font-size:1.1rem;font-weight:600">${date}</h3>`;
+              items.forEach((item) => {
+                const checked = selected.includes(item.id);
+                html += `
+            <label class="checkbox-row">
+              <input type="checkbox" value="${item.id}" ${checked ? "checked" : ""}>
+              <span>${item.emoji} ${item.name} <strong>\u20B9${Number(item.price || 0).toFixed(2)}</strong></span>
+            </label>`;
+              });
+              return html;
+            };
+          }
+
+          // Patch saveDay — auto-check dinner only on NEW days (no existing log)
+          if (typeof app.saveDay === "function") {
+            const originalSaveDay = app.saveDay.bind(app);
+            app.saveDay = async function (date, selectedItems) {
+              const existingLog = (this.state.logs || {})[date];
+              if (!existingLog) {
+                const items = this.state.items || [];
+                const dinnerItem = items.find((i) => i.id === "dinner");
+                if (dinnerItem && !selectedItems.includes("dinner")) {
+                  selectedItems.push("dinner");
+                }
+              }
+              return originalSaveDay(date, selectedItems);
+            };
+          }
+        }
+        tryPatch();
+      })();
+    </script>
+
+    <style>
+      #add-item-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2147483647;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+      #add-item-modal.open {
+        display: flex !important;
+      }
+      #add-item-backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.65);
+      }
+      #add-item-card {
+        position: relative;
+        z-index: 1;
+        background: #ffffff;
+        border-radius: 24px;
+        width: 100%;
+        max-width: 360px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-direction: column;
+        animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        max-height: 90dvh;
+        overflow: hidden;
+      }
+      #add-item-card-header {
+        padding: 24px 24px 0 24px;
+        flex-shrink: 0;
+      }
+      #add-item-card-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      #add-item-card-footer {
+        padding: 0 24px 24px 24px;
+        flex-shrink: 0;
+      }
+      .dark #add-item-card {
+        background: #1c1c1e;
+        color: #f5f5f7;
+      }
+      #add-item-card .ai-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #888;
+        margin-bottom: 4px;
+      }
+      #add-item-card input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 12px;
+        background: #f9fafb;
+        font-family: inherit;
+        transition: border-color 0.15s;
+      }
+      .dark #add-item-card input {
+        background: #2c2c2e;
+        border-color: #3a3a3c;
+        color: #f5f5f7;
+      }
+      #add-item-card input:focus {
+        border-color: #0eb89a;
+        outline: none;
+      }
+      #add-item-emoji-input {
+        width: 52px !important;
+        height: 52px;
+        text-align: center;
+        font-size: 1.5rem;
+        padding: 0;
+        flex-shrink: 0;
+      }
+      #add-item-name-input {
+        flex: 1;
+        height: 52px;
+        padding: 0 14px;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      #add-item-price-input {
+        flex: 1;
+        height: 52px;
+        padding: 0 14px 0 4px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border: none !important;
+        background: transparent !important;
+      }
+      #add-item-price-wrap {
+        display: flex;
+        align-items: center;
+        height: 52px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 12px;
+        background: #f9fafb;
+        padding-left: 14px;
+        flex: 1;
+      }
+      .dark #add-item-price-wrap {
+        background: #2c2c2e;
+        border-color: #3a3a3c;
+      }
+      #add-item-price-wrap:focus-within {
+        border-color: #0eb89a;
+      }
+      #add-item-price-symbol {
+        color: #aaa;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      #add-item-colors-wrap {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .ai-color-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2.5px solid transparent;
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          border-color 0.15s;
+        flex-shrink: 0;
+      }
+      .ai-color-btn:active {
+        transform: scale(0.88);
+      }
+      .ai-color-btn.selected {
+        border-color: #0eb89a;
+        transform: scale(1.15);
+      }
+      #add-item-submit-btn {
+        width: 100%;
+        height: 52px;
+        border-radius: 14px;
+        background: #0eb89a;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        letter-spacing: 0.01em;
+        transition:
+          opacity 0.15s,
+          transform 0.12s;
+      }
+      #add-item-submit-btn:active {
+        opacity: 0.85;
+        transform: scale(0.98);
+      }
+      .emoji-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 2px solid transparent;
+        background: #f3f4f6;
+        font-size: 1.3rem;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .emoji-btn:hover {
+        background: #e5e7eb;
+        transform: scale(1.1);
+      }
+      .emoji-btn.selected {
+        border-color: #0eb89a;
+        background: #ecfdf9;
+        transform: scale(1.12);
+      }
+      .dark .emoji-btn {
+        background: #2c2c2e;
+      }
+      .dark .emoji-btn.selected {
+        background: #0a3d33;
+      }
+      #add-item-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #add-item-title {
+        font-weight: 800;
+        font-size: 1.1rem;
+      }
+      #add-item-close-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: #f0f0f0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: #555;
+        flex-shrink: 0;
+        transition: background 0.15s;
+      }
+      .dark #add-item-close-btn {
+        background: #3a3a3c;
+        color: #ddd;
+      }
+      #add-item-close-btn:hover {
+        background: #e0e0e0;
+      }
+    </style>
+
+    <div id="add-item-modal">
+      <div id="add-item-backdrop"></div>
+      <div id="add-item-card" onclick="event.stopPropagation()">
+        <div id="add-item-card-header">
+          <div id="add-item-header">
+            <span id="add-item-title">Add New Item</span>
+            <button id="add-item-close-btn">✕</button>
+          </div>
+        </div>
+        <div id="add-item-card-body">
+          <div>
+            <div class="ai-label">Emoji</div>
+            <div
+              id="emoji-grid"
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-bottom: 8px;
+              "
+            >
+              <button class="emoji-btn selected" data-emoji="🍱">🍱</button>
+              <button class="emoji-btn" data-emoji="🥛">🥛</button>
+              <button class="emoji-btn" data-emoji="🍛">🍛</button>
+              <button class="emoji-btn" data-emoji="🥘">🥘</button>
+              <button class="emoji-btn" data-emoji="🍲">🍲</button>
+              <button class="emoji-btn" data-emoji="🥗">🥗</button>
+              <button class="emoji-btn" data-emoji="🍜">🍜</button>
+              <button class="emoji-btn" data-emoji="🥐">🥐</button>
+              <button class="emoji-btn" data-emoji="🍽️">🍽️</button>
+              <button class="emoji-btn" data-emoji="☕">☕</button>
+              <button class="emoji-btn" data-emoji="🧃">🧃</button>
+              <button class="emoji-btn" data-emoji="💧">💧</button>
+              <button class="emoji-btn" data-emoji="🛒">🛒</button>
+              <button class="emoji-btn" data-emoji="📦">📦</button>
+              <button class="emoji-btn" data-emoji="🧹">🧹</button>
+              <button class="emoji-btn" data-emoji="🧺">🧺</button>
+              <button class="emoji-btn" data-emoji="💊">💊</button>
+              <button class="emoji-btn" data-emoji="📰">📰</button>
+              <button class="emoji-btn" data-emoji="⚡">⚡</button>
+              <button class="emoji-btn" data-emoji="🔥">🔥</button>
+              <button class="emoji-btn" data-emoji="📱">📱</button>
+              <button class="emoji-btn" data-emoji="🌐">🌐</button>
+              <button class="emoji-btn" data-emoji="🏠">🏠</button>
+              <button class="emoji-btn" data-emoji="💡">💡</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span
+                style="
+                  font-size: 0.75rem;
+                  font-weight: 700;
+                  color: #888;
+                  text-transform: uppercase;
+                  letter-spacing: 0.05em;
+                  white-space: nowrap;
+                "
+                >Custom:</span
+              >
+              <input
+                id="add-item-emoji-input"
+                maxlength="2"
+                value="🍱"
+                placeholder="✏️"
+                style="
+                  width: 52px;
+                  height: 40px;
+                  text-align: center;
+                  font-size: 1.3rem;
+                  border-radius: 10px;
+                  border: 1.5px solid #e5e7eb;
+                  background: #f9fafb;
+                "
+              />
+            </div>
+          </div>
+          <div>
+            <div class="ai-label">Name</div>
+            <input
+              id="add-item-name-input"
+              placeholder="e.g. Tiffin, Milk..."
+              style="width: 100%"
+            />
+          </div>
+          <div>
+            <div class="ai-label">Price per day</div>
+            <div id="add-item-price-wrap">
+              <span id="add-item-price-symbol">₹</span>
+              <input id="add-item-price-input" type="number" placeholder="0" />
+            </div>
+          </div>
+          <div>
+            <div class="ai-label">Color</div>
+            <div id="add-item-colors-wrap">
+              <button
+                class="ai-color-btn selected"
+                data-color="teal"
+                style="background: #14b8a6"
+              ></button>
+              <button
+                class="ai-color-btn"
+                data-color="violet"
+                style="background: #8b5cf6"
+              ></button>
+              <button
+                class="ai-color-btn"
+                data-color="rose"
+                style="background: #f43f5e"
+              ></button>
+              <button
+                class="ai-color-btn"
+                data-color="orange"
+                style="background: #fb923c"
+              ></button>
+              <button
+                class="ai-color-btn"
+                data-color="sky"
+                style="background: #0ea5e9"
+              ></button>
+              <button
+                class="ai-color-btn"
+                data-color="amber"
+                style="background: #f59e0b"
+              ></button>
+            </div>
+          </div>
+          <div>
+            <div class="ai-label">Default Selection</div>
+            <label
+              id="add-item-default-label"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 14px 16px;
+                background: #f9fafb;
+                border-radius: 14px;
+                border: 1.5px solid #e5e7eb;
+                cursor: pointer;
+                transition: border-color 0.15s;
+              "
+            >
+              <div>
+                <div style="font-weight: 600; font-size: 0.9rem">
+                  Auto-check on new days
+                </div>
+                <div style="font-size: 0.75rem; color: #888; margin-top: 2px">
+                  Har naye din ye item automatically selected rahega
+                </div>
+              </div>
+              <div
+                id="add-item-toggle"
+                style="
+                  width: 44px;
+                  height: 26px;
+                  border-radius: 13px;
+                  background: #e5e7eb;
+                  position: relative;
+                  transition: background 0.2s;
+                  flex-shrink: 0;
+                  margin-left: 12px;
+                "
+              >
+                <div
+                  id="add-item-toggle-knob"
+                  style="
+                    position: absolute;
+                    top: 3px;
+                    left: 3px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background: #fff;
+                    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+                    transition: transform 0.2s;
+                  "
+                ></div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <!-- end card-body -->
+        <div id="add-item-card-footer">
+          <button id="add-item-submit-btn">+ Add Item</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const modal = document.getElementById("add-item-modal");
+        const closeBtn = document.getElementById("add-item-close-btn");
+        const backdrop = document.getElementById("add-item-backdrop");
+        const submitBtn = document.getElementById("add-item-submit-btn");
+        const colorBtns = document.querySelectorAll(".ai-color-btn");
+        let selectedColor = "teal";
+        let defaultChecked = false;
+        let _callback = null;
+
+        // Toggle logic
+        const toggleEl = document.getElementById("add-item-toggle");
+        const knobEl = document.getElementById("add-item-toggle-knob");
+        const labelEl = document.getElementById("add-item-default-label");
+
+        labelEl.addEventListener("click", () => {
+          defaultChecked = !defaultChecked;
+          toggleEl.style.background = defaultChecked ? "#0eb89a" : "#e5e7eb";
+          knobEl.style.transform = defaultChecked
+            ? "translateX(18px)"
+            : "translateX(0)";
+          labelEl.style.borderColor = defaultChecked ? "#0eb89a" : "#e5e7eb";
+        });
+
+        colorBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            colorBtns.forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            selectedColor = btn.dataset.color;
+          });
+        });
+
+        // Emoji grid logic
+        const emojiInput = document.getElementById("add-item-emoji-input");
+        const emojiBtns = document.querySelectorAll(".emoji-btn");
+
+        emojiBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            emojiBtns.forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            emojiInput.value = btn.dataset.emoji;
+          });
+        });
+
+        // Custom input sync — deselect grid if user types custom
+        emojiInput.addEventListener("input", () => {
+          emojiBtns.forEach((b) => {
+            b.classList.toggle(
+              "selected",
+              b.dataset.emoji === emojiInput.value,
+            );
+          });
+        });
+
+        function closeModal() {
+          modal.classList.remove("open");
+          modal.style.display = "none";
+          document.getElementById("add-item-name-input").value = "";
+          document.getElementById("add-item-price-input").value = "";
+          document.getElementById("add-item-emoji-input").value = "🛍️";
+          colorBtns.forEach((b) => b.classList.remove("selected"));
+          document
+            .querySelector('.ai-color-btn[data-color="teal"]')
+            .classList.add("selected");
+          selectedColor = "teal";
+          emojiBtns.forEach((b) => b.classList.remove("selected"));
+          document
+            .querySelector('.emoji-btn[data-emoji="🍱"]')
+            .classList.add("selected");
+          emojiInput.value = "🍱";
+          defaultChecked = false;
+          toggleEl.style.background = "#e5e7eb";
+          knobEl.style.transform = "translateX(0)";
+          labelEl.style.borderColor = "#e5e7eb";
+        }
+
+        modal.addEventListener("mousedown", function (e) {
+          if (e.target === modal) closeModal();
+        });
+        backdrop.addEventListener("mousedown", function (e) {
+          e.stopPropagation();
+          closeModal();
+        });
+        closeBtn.addEventListener("click", closeModal);
+
+        submitBtn.addEventListener("click", () => {
+          const name = document
+            .getElementById("add-item-name-input")
+            .value.trim();
+          const price = document.getElementById("add-item-price-input").value;
+          const emoji =
+            document.getElementById("add-item-emoji-input").value || "🛍️";
+          if (!name || !price) {
+            if (!name)
+              document.getElementById("add-item-name-input").style.borderColor =
+                "#f43f5e";
+            if (!price)
+              document.getElementById("add-item-price-wrap").style.borderColor =
+                "#f43f5e";
+            return;
+          }
+          if (_callback)
+            _callback({
+              id: name.toLowerCase().replace(/\s+/g, "-") + "-" + Date.now(),
+              name,
+              price: Number(price),
+              emoji,
+              color: selectedColor,
+              defaultChecked: defaultChecked,
+            });
+          closeModal();
+        });
+
+        window.__openAddItemPopup = function (callback) {
+          _callback = callback;
+          modal.style.display = "flex";
+          // Small delay to prevent the same click that opened modal from closing it
+          setTimeout(() => {
+            document.getElementById("add-item-name-input").focus();
+          }, 150);
+        };
+      })();
+    </script>
+
+    <style>
+      #invoice-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2147483647;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+      #invoice-modal.open {
+        display: flex !important;
+      }
+      #invoice-backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.65);
+      }
+      #invoice-card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border-radius: 24px;
+        width: 100%;
+        max-width: 340px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-direction: column;
+        max-height: 85dvh;
+        overflow: hidden;
+        animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      .dark #invoice-card {
+        background: #1c1c1e;
+        color: #f5f5f7;
+      }
+      #invoice-card-header {
+        padding: 20px 20px 12px;
+        flex-shrink: 0;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      .dark #invoice-card-header {
+        border-color: #2c2c2e;
+      }
+      #invoice-card-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #invoice-card-footer {
+        padding: 12px 20px 20px;
+        flex-shrink: 0;
+        border-top: 1px solid #f0f0f0;
+      }
+      .dark #invoice-card-footer {
+        border-color: #2c2c2e;
+      }
+      .inv-item-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #f9fafb;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.15s;
+      }
+      .dark .inv-item-row {
+        background: #2c2c2e;
+      }
+      .inv-item-row.checked {
+        background: #ecfdf9;
+        border-color: #0eb89a;
+      }
+      .dark .inv-item-row.checked {
+        background: #0a3d33;
+        border-color: #0eb89a;
+      }
+      .inv-checkbox {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 2px solid #d1d5db;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.15s;
+      }
+      .inv-item-row.checked .inv-checkbox {
+        background: #0eb89a;
+        border-color: #0eb89a;
+      }
+      .inv-select-all {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #0eb89a;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      #invoice-generate-btn {
+        width: 100%;
+        height: 48px;
+        border-radius: 14px;
+        background: #0eb89a;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      #invoice-generate-btn:active {
+        opacity: 0.85;
+      }
+    </style>
+
+    <div id="invoice-modal">
+      <div id="invoice-backdrop"></div>
+      <div id="invoice-card" onclick="event.stopPropagation()">
+        <div id="invoice-card-header">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
+          >
+            <div>
+              <div style="font-weight: 800; font-size: 1.05rem">
+                📄 Generate Invoice
+              </div>
+              <div style="font-size: 0.78rem; color: #888; margin-top: 2px">
+                Konse items ka invoice chahiye?
+              </div>
+            </div>
+            <button
+              id="invoice-close-btn"
+              style="
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                border: none;
+                background: #f0f0f0;
+                cursor: pointer;
+                font-size: 1rem;
+              "
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+        <div id="invoice-card-body">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              margin-bottom: 4px;
+            "
+          >
+            <span
+              style="
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: #888;
+              "
+              >Items</span
+            >
+            <span class="inv-select-all" id="inv-select-all-btn"
+              >Select All</span
+            >
+          </div>
+          <div id="invoice-items-list"></div>
+        </div>
+        <div id="invoice-card-footer">
+          <button id="invoice-generate-btn">Generate PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const modal = document.getElementById("invoice-modal");
+        const backdrop = document.getElementById("invoice-backdrop");
+        const closeBtn = document.getElementById("invoice-close-btn");
+        const genBtn = document.getElementById("invoice-generate-btn");
+        const itemsList = document.getElementById("invoice-items-list");
+        const selAllBtn = document.getElementById("inv-select-all-btn");
+
+        function closeModal() {
+          modal.style.display = "none";
+        }
+        backdrop.addEventListener("click", closeModal);
+        closeBtn.addEventListener("click", closeModal);
+
+        function buildList() {
+          const items = window.__trackerProducts || [];
+          itemsList.innerHTML = "";
+          items.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "inv-item-row checked";
+            row.dataset.id = item.id;
+            row.innerHTML = `
+        <div class="inv-checkbox">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <polyline points="2,6 5,9 10,3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span style="font-size:1.1rem;">${item.emoji}</span>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:0.9rem;">${item.name}</div>
+          <div style="font-size:0.75rem;color:#888;">Rs.${item.price}/day</div>
+        </div>`;
+            row.addEventListener("click", () => {
+              row.classList.toggle("checked");
+              updateSelectAll();
+            });
+            itemsList.appendChild(row);
+          });
+          updateSelectAll();
+        }
+
+        function updateSelectAll() {
+          const rows = itemsList.querySelectorAll(".inv-item-row");
+          const allChecked = [...rows].every((r) =>
+            r.classList.contains("checked"),
+          );
+          selAllBtn.textContent = allChecked ? "Deselect All" : "Select All";
+        }
+
+        selAllBtn.addEventListener("click", () => {
+          const rows = itemsList.querySelectorAll(".inv-item-row");
+          const allChecked = [...rows].every((r) =>
+            r.classList.contains("checked"),
+          );
+          rows.forEach((r) => {
+            allChecked
+              ? r.classList.remove("checked")
+              : r.classList.add("checked");
+          });
+          updateSelectAll();
+        });
+
+        genBtn.addEventListener("click", () => {
+          const selected = [
+            ...itemsList.querySelectorAll(".inv-item-row.checked"),
+          ].map((r) => r.dataset.id);
+          if (selected.length === 0) {
+            genBtn.textContent = "Koi item select karo!";
+            setTimeout(() => (genBtn.textContent = "Generate PDF"), 1500);
+            return;
+          }
+          closeModal();
+          window.__generateInvoicePDF(selected);
+        });
+
+        // Open modal on Invoice button click
+        document.addEventListener("click", function (e) {
+          if (
+            e.target &&
+            (e.target.id === "exportPdfBtn" ||
+              e.target.closest("#exportPdfBtn"))
+          ) {
+            buildList();
+            modal.style.display = "flex";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
